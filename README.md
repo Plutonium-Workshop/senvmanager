@@ -1,0 +1,2 @@
+# senvmanager
+yay
