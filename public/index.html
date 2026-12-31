@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>senvmanager — host your .env</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">&#9670;</span>
+        <div>
+          <h1>senvmanager</h1>
+          <p class="tagline">Upload a <code>.env</code> file. Any site with the access token can pull it.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Upload -->
+    <section class="card" id="upload-card">
+      <h2>Upload an env file</h2>
+      <p class="hint">Drop a <code>.env</code> file, choose one, or paste the text below. The values stay on your server.</p>
+
+      <div class="field">
+        <label for="env-name">Name <span class="opt">(optional)</span></label>
+        <input id="env-name" type="text" maxlength="80" placeholder="my-app-production">
+      </div>
+
+      <div class="field">
+        <label for="env-file">Env file</label>
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <input id="env-file" type="file" accept=".env,text/plain" hidden>
+          <p class="drop-title">Drop <code>.env</code> here or <span class="link">browse</span></p>
+          <p class="drop-sub" id="file-label">No file chosen</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="env-content">Content</label>
+        <textarea id="env-content" spellcheck="false" placeholder="API_URL=https://api.example.com&#10;API_KEY=secret_value_here"></textarea>
+      </div>
+
+      <details class="advanced">
+        <summary>Restrict which websites can pull this env <span class="opt">(optional)</span></summary>
+        <div class="field">
+          <label for="allowed-origins">Allowed website origins</label>
+          <input id="allowed-origins" type="text" placeholder="https://app.example.com, https://www.example.com">
+          <p class="hint">Comma separated. Leave empty to allow any website that has the token.</p>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button id="upload-btn" class="btn primary" type="button">Upload &amp; host</button>
+        <span id="upload-error" class="error" role="alert"></span>
+      </div>
+      <div id="upload-ok" class="ok" role="status"></div>
+    </section>
+
+    <!-- Result for the env just uploaded -->
+    <section class="card result" id="result-card" hidden>
+      <div class="result-head">
+        <div>
+          <h2 id="result-name">Hosted env</h2>
+          <p class="hint">Keep the access token safe. It is shown one time only. If you lose it, upload again.</p>
+        </div>
+        <span class="pill">live</span>
+      </div>
+
+      <div class="kv">
+        <div class="kv-row">
+          <span class="kv-label">Env ID</span>
+          <div class="copyline">
+            <code id="result-id"></code>
+            <button class="btn small copy" data-copy="#result-id" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label">Access token</span>
+          <div class="copyline">
+            <code id="result-token" class="secret"></code>
+            <button class="btn small copy" data-copy="#result-token" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label">Pull URL (JSON)</span>
+          <div class="copyline">
+            <code id="result-url"></code>
+            <button class="btn small copy" data-copy="#result-url" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label">Pull URL (raw .env)</span>
+          <div class="copyline">
+            <code id="result-raw-url"></code>
+            <button class="btn small copy" data-copy="#result-raw-url" type="button">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <h3>Use it in a website</h3>
+      <div class="snippet-wrap">
+        <pre id="snippet-json" class="snippet"></pre>
+        <button class="btn small copy" data-copy="#snippet-json" type="button">Copy</button>
+      </div>
+      <div class="snippet-wrap">
+        <pre id="snippet-raw" class="snippet"></pre>
+        <button class="btn small copy" data-copy="#snippet-raw" type="button">Copy</button>
+      </div>
+
+      <div class="keys-block">
+        <h3>Keys <span class="count" id="result-count"></span></h3>
+        <div id="result-keys" class="chips"></div>
+      </div>
+
+      <div class="manage-row">
+        <label class="btn" for="update-file">Update with new file</label>
+        <input id="update-file" type="file" accept=".env,text/plain" hidden>
+        <input id="update-origins" type="text" placeholder="Allowed origins (leave empty for any)">
+        <button id="update-origins-btn" class="btn" type="button">Save restrictions</button>
+        <button id="delete-btn" class="btn danger" type="button">Delete env</button>
+      </div>
+      <p class="hint" id="result-updated"></p>
+      <p id="result-msg" class="ok" role="status"></p>
+    </section>
+
+    <!-- Manage existing -->
+    <section class="card">
+      <h2>Manage an existing env</h2>
+      <p class="hint">Enter the env ID and access token you got at upload time.</p>
+      <div class="manage-grid">
+        <div class="field">
+          <label for="manage-id">Env ID</label>
+          <input id="manage-id" type="text" spellcheck="false" placeholder="a1b2c3d4e5f6">
+        </div>
+        <div class="field">
+          <label for="manage-token">Access token</label>
+          <input id="manage-token" type="password" spellcheck="false" placeholder="sk_...">
+        </div>
+        <button id="manage-btn" class="btn primary" type="button">Load env</button>
+      </div>
+      <p id="manage-error" class="error" role="alert"></p>
+      <div id="manage-result" hidden>
+        <h3 id="manage-name"></h3>
+        <div class="keys-block">
+          <h3>Keys <span class="count" id="manage-count"></span></h3>
+          <div id="manage-keys" class="chips"></div>
+        </div>
+        <div class="manage-row">
+          <label class="btn" for="manage-update-file">Update with new file</label>
+          <input id="manage-update-file" type="file" accept=".env,text/plain" hidden>
+          <input id="manage-origins" type="text" placeholder="Allowed origins (leave empty for any)">
+          <button id="manage-origins-btn" class="btn" type="button">Save restrictions</button>
+          <button id="manage-delete-btn" class="btn danger" type="button">Delete env</button>
+        </div>
+        <p class="hint" id="manage-updated"></p>
+        <p id="manage-msg" class="ok" role="status"></p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Runs on your server. Data is stored in <code>data/senvmanager.db</code>.</span>
+    </footer>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
